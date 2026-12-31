@@ -13,16 +13,16 @@ export function DashboardPage() {
 
   useEffect(() => {
     const fetchSessions = async () => {
-      if (!user?.userId || !token) { setLoading(false); return }
+      if (!token) { setLoading(false); return }
       try {
-        const data = await getInterviewHistory(user.userId, token)
+        const data = await getInterviewHistory(token)
         setRecentSessions((data || []).slice(0, 3))
       } catch { /* ignore */ } finally {
         setLoading(false)
       }
     }
     fetchSessions()
-  }, [user?.userId, token])
+  }, [token])
 
   const displayName = user?.name || user?.email?.split('@')[0] || 'there'
   const today = new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })

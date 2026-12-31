@@ -21,7 +21,7 @@ const DIFFICULTIES = [
 
 /* ---------- Step 1 — Setup ---------- */
 function SetupStep({ onStart }) {
-  const { token, user } = useAuth()
+  const { token } = useAuth()
   const [activeTab, setActiveTab] = useState('practice') // 'practice' | 'mock'
   const [topic, setTopic] = useState('')
   const [customTopic, setCustomTopic] = useState('')
@@ -42,17 +42,12 @@ function SetupStep({ onStart }) {
       setError('Please paste a job description.')
       return
     }
-    if (!user?.userId) {
-      setError('User ID is required.')
-      return
-    }
 
     setError('')
     setLoading(true)
     try {
       const payload = {
         difficulty,
-        userId: Number(user.userId),
         mode: activeTab === 'mock' ? 'MOCK' : 'PRACTICE'
       }
       if (activeTab === 'mock') {

@@ -40,7 +40,7 @@ public class ResumeService {
                     + "}\n"
                     + "Use plain text only. No markdown. No explanation. Only the JSON object.";
 
-            String aiResponse = geminiService.ask(prompt);
+            String aiResponse = geminiService.askJson(prompt);
             if (GenAiService.isError(aiResponse)) {
                 throw new RuntimeException(GenAiService.errorMessage(aiResponse));
             }

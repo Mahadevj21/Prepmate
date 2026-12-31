@@ -23,7 +23,7 @@ public class RoadmapService {
                 + "{\"weeks\":[{\"weekNumber\":1,\"title\":\"string\",\"topics\":[\"string\"]}]}"
                 + " No explanation. No markdown. No code fences. Only the JSON object.";
 
-        String aiResponse = geminiService.ask(prompt);
+        String aiResponse = geminiService.askJson(prompt);
         if (GenAiService.isError(aiResponse)) {
             throw new RuntimeException(GenAiService.errorMessage(aiResponse));
         }

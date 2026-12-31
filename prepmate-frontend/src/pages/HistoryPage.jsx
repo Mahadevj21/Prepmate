@@ -5,7 +5,7 @@ import { getInterviewHistory } from '../api'
 
 export function HistoryPage() {
   const navigate = useNavigate()
-  const { token, user } = useAuth()
+  const { token } = useAuth()
   const [sessions, setSessions] = useState([])
   const [search, setSearch] = useState('')
   const [filterDiff, setFilterDiff] = useState('all')
@@ -13,15 +13,15 @@ export function HistoryPage() {
 
   useEffect(() => {
     const fetchHistory = async () => {
-      if (!user?.userId || !token) return
+      if (!token) return
       try {
-        const data = await getInterviewHistory(user.userId, token)
+        const data = await getInterviewHistory(token)
         setSessions(data || [])
       } catch { /* ignore */ }
       finally { setLoading(false) }
     }
     fetchHistory()
-  }, [user?.userId, token])
+  }, [token])
 
   const filtered = sessions.filter((s) => {
     const matchSearch = s.topic.toLowerCase().includes(search.toLowerCase())

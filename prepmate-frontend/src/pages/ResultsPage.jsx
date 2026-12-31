@@ -177,21 +177,21 @@ function SessionResultsView({ sessionId }) {
 /* ---------- Overall Results View ---------- */
 function OverallResultsView() {
   const navigate = useNavigate()
-  const { token, user } = useAuth()
+  const { token } = useAuth()
   const [sessions, setSessions] = useState([])
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
     const fetchSessions = async () => {
-      if (!user?.userId || !token) return
+      if (!token) return
       try {
-        const data = await getInterviewHistory(user.userId, token)
+        const data = await getInterviewHistory(token)
         setSessions(data || [])
       } catch { /* ignore */ }
       finally { setLoading(false) }
     }
     fetchSessions()
-  }, [user?.userId, token])
+  }, [token])
 
   const avgScore = sessions.length > 0 ? (sessions.reduce((a, b) => a + (b.overallScore || 0), 0) / sessions.length).toFixed(1) : 0
   const bestScore = sessions.length > 0 ? Math.max(...sessions.map(s => s.overallScore || 0)) : 0

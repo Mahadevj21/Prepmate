@@ -3,7 +3,7 @@ import { useAuth } from '../contexts/AuthContext'
 import { generateRoadmap } from '../api'
 
 export function RoadmapPage() {
-    const { user, token } = useAuth()
+    const { token } = useAuth()
     const [messages, setMessages] = useState([])
     const [input, setInput] = useState('')
     const [loading, setLoading] = useState(false)
@@ -35,7 +35,7 @@ export function RoadmapPage() {
         setMessages(prev => [...prev, { id: Date.now(), role: 'user', text: promptText }])
         setLoading(true)
         try {
-            const data = await generateRoadmap({ goal: promptText, userId: Number(user?.userId) }, token)
+            const data = await generateRoadmap({ goal: promptText }, token)
             setMessages(prev => [...prev, { id: Date.now() + 1, role: 'assistant', mode: 'roadmap', data }])
             if (isTrialActive) {
                 const next = trialCount + 1
@@ -55,6 +55,13 @@ export function RoadmapPage() {
                 <h2 className="font-headline-lg text-headline-lg font-bold text-on-surface tracking-tight">AI Career Roadmap</h2>
                 <p className="font-body-md text-body-md text-on-surface-variant">Describe your career goal, and our AI will engineer a personalized path for you.</p>
             </header>
+
+            {error && (
+                <div className="p-4 bg-error-container text-on-error-container text-sm rounded-xl border border-error/20 flex items-center gap-3 shrink-0">
+                    <span className="material-symbols-outlined">error</span>
+                    {error}
+                </div>
+            )}
 
             {/* Roadmap Stream */}
             <div className="flex-1 overflow-y-auto px-1 space-y-gutter custom-scrollbar pb-24">

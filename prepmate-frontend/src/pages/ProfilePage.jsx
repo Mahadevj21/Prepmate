@@ -23,17 +23,20 @@ export function ProfilePage() {
   const [currentPassword, setCurrentPassword] = useState('')
   const [newPassword, setNewPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
+  const isGuest = user?.email?.toLowerCase() === 'guest@prepmate.com'
 
   const handlePasswordChange = async (e) => {
     e.preventDefault()
     setError('')
     setSuccess('')
+    if (isGuest) return setError('Password changes are disabled for the guest account.')
+    if (!currentPassword) return setError('Current password is required.')
     if (newPassword.length < 6) return setError('Password must be at least 6 characters.')
     if (newPassword !== confirmPassword) return setError('Passwords do not match.')
 
     setLoading(true)
     try {
-      await changePassword({ userId: Number(user?.userId), newPassword }, token)
+      await changePassword({ currentPassword, newPassword }, token)
       setSuccess('Password updated successfully.')
       setCurrentPassword('')
       setNewPassword('')
@@ -73,6 +76,11 @@ export function ProfilePage() {
 
         {/* Password Security */}
         <ProfileSection title="Security" desc="Secure your account with a unique password.">
+          {isGuest && (
+            <div className="p-4 bg-warning/10 border border-warning/20 rounded-xl text-warning font-label-md mb-6">
+              Password changes are disabled for the guest account.
+            </div>
+          )}
           {success && <div className="p-4 bg-success/10 border border-success/20 rounded-xl text-success font-label-md mb-6">{success}</div>}
           {error && <div className="p-4 bg-error/10 border border-error/20 rounded-xl text-error font-label-md mb-6">{error}</div>}
 
@@ -83,8 +91,9 @@ export function ProfilePage() {
                 type="password"
                 value={currentPassword}
                 onChange={e => setCurrentPassword(e.target.value)}
+                disabled={isGuest}
                 placeholder="••••••••"
-                className="w-full bg-surface-container-low border border-outline-variant/30 rounded-xl py-3 px-4 focus:outline-none focus:border-primary transition-all text-on-surface"
+                className="w-full bg-surface-container-low border border-outline-variant/30 rounded-xl py-3 px-4 focus:outline-none focus:border-primary transition-all text-on-surface disabled:opacity-50"
               />
             </div>
             <div className="hidden md:block"></div>
@@ -94,8 +103,9 @@ export function ProfilePage() {
                 type="password"
                 value={newPassword}
                 onChange={e => setNewPassword(e.target.value)}
+                disabled={isGuest}
                 placeholder="••••••••"
-                className="w-full bg-surface-container-low border border-outline-variant/30 rounded-xl py-3 px-4 focus:outline-none focus:border-primary transition-all text-on-surface"
+                className="w-full bg-surface-container-low border border-outline-variant/30 rounded-xl py-3 px-4 focus:outline-none focus:border-primary transition-all text-on-surface disabled:opacity-50"
               />
             </div>
             <div className="space-y-2">
@@ -104,14 +114,15 @@ export function ProfilePage() {
                 type="password"
                 value={confirmPassword}
                 onChange={e => setConfirmPassword(e.target.value)}
+                disabled={isGuest}
                 placeholder="••••••••"
-                className="w-full bg-surface-container-low border border-outline-variant/30 rounded-xl py-3 px-4 focus:outline-none focus:border-primary transition-all text-on-surface"
+                className="w-full bg-surface-container-low border border-outline-variant/30 rounded-xl py-3 px-4 focus:outline-none focus:border-primary transition-all text-on-surface disabled:opacity-50"
               />
             </div>
             <div className="md:col-span-2 flex justify-end pt-2">
               <button
                 type="submit"
-                disabled={loading || !newPassword}
+                disabled={isGuest || loading || !currentPassword || !newPassword}
                 className="bg-surface text-on-surface border border-outline-variant/50 font-label-md text-label-md px-8 py-3 rounded-xl hover:bg-surface-container-low transition-all active:scale-95 disabled:opacity-50"
               >
                 Update Password

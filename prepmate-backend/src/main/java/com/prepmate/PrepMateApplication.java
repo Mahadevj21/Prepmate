@@ -18,18 +18,22 @@ public class PrepMateApplication {
     public CommandLineRunner initDatabase(
             UserRepository userRepository,
             @org.springframework.beans.factory.annotation.Value("${ADMIN_EMAIL:admin@prepmate.com}") String adminEmail,
-            @org.springframework.beans.factory.annotation.Value("${ADMIN_PASSWORD:admin123}") String adminPassword) {
+            @org.springframework.beans.factory.annotation.Value("${ADMIN_PASSWORD:}") String adminPassword) {
         return args -> {
             org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder passwordEncoder = new org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder();
 
-            // Seed Admin User
-            if (userRepository.findByEmail(adminEmail).isEmpty()) {
-                com.prepmate.model.User admin = new com.prepmate.model.User();
-                admin.setName("System Admin");
-                admin.setEmail(adminEmail);
-                admin.setPassword(passwordEncoder.encode(adminPassword));
-                admin.setRole("ADMIN");
-                userRepository.save(admin);
+            // Seed Admin User only when ADMIN_PASSWORD is explicitly configured
+            if (adminPassword != null && !adminPassword.isBlank()) {
+                if (userRepository.findByEmail(adminEmail).isEmpty()) {
+                    com.prepmate.model.User admin = new com.prepmate.model.User();
+                    admin.setName("System Admin");
+                    admin.setEmail(adminEmail);
+                    admin.setPassword(passwordEncoder.encode(adminPassword));
+                    admin.setRole("ADMIN");
+                    userRepository.save(admin);
+                }
+            } else {
+                System.out.println("[INIT] ADMIN_PASSWORD is not set; skipping default admin user creation.");
             }
 
             // Seed Guest User for Sandbox

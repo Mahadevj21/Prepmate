@@ -121,8 +121,8 @@ export function resetUserPassword(payload, token) {
   })
 }
 
-export function getInterviewHistory(userId, token) {
-  return request(`/api/interview/history/${userId}`, {
+export function getInterviewHistory(token) {
+  return request('/api/interview/history', {
     method: 'GET',
     headers: buildHeaders(token),
   })
@@ -135,8 +135,8 @@ export function getSessionDetails(sessionId, token) {
   })
 }
 
-export function getRoadmapHistory(userId, token) {
-  return request(`/api/roadmap/history/${userId}`, {
+export function getRoadmapHistory(token) {
+  return request('/api/roadmap/history', {
     method: 'GET',
     headers: buildHeaders(token),
   })

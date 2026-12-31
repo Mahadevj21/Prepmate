@@ -1,7 +1,6 @@
 package com.prepmate.dto;
 
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
 
 public class GenerateInterviewRequest {
 
@@ -10,7 +9,6 @@ public class GenerateInterviewRequest {
     @NotBlank
     private String difficulty;
 
-    @NotNull
     private Long userId;
 
     private String mode; // "PRACTICE" or "MOCK"

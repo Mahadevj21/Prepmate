@@ -1,8 +1,8 @@
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../contexts/AuthContext'
 import { useTheme } from '../contexts/ThemeContext'
-import { loginUser, getApiBaseUrl } from '../api'
+import { loginUser } from '../api'
 
 export function LandingPage() {
   const navigate = useNavigate()
@@ -10,10 +10,6 @@ export function LandingPage() {
   const { dark, toggle } = useTheme()
   const [tryingFree, setTryingFree] = useState(false)
   const [trialError, setTrialError] = useState('')
-
-  useEffect(() => {
-    fetch(`${getApiBaseUrl()}/api/test/ping`).catch(() => { })
-  }, [])
 
   const handleTryForFree = async () => {
     setTryingFree(true)

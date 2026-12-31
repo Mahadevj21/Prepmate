@@ -75,11 +75,20 @@ public class GenAiService {
     private int currentKeyIndex = 0;
 
     public String ask(String prompt) {
+        return ask(prompt, false);
+    }
+
+    public String askJson(String prompt) {
+        return ask(prompt, true);
+    }
+
+    private String ask(String prompt, boolean expectJson) {
         if (apiKeys.isEmpty()) {
             return error("No Gemini API key configured. Add gemini.api.key in application.properties.");
         }
 
-        String cachedResponse = cache.get(prompt);
+        String cacheKey = (expectJson ? "json:" : "text:") + prompt;
+        String cachedResponse = cache.get(cacheKey);
         if (cachedResponse != null) {
             return cachedResponse;
         }
@@ -94,10 +103,10 @@ public class GenAiService {
             }
 
             String apiKey = apiKeys.get(keyIndex);
-            String result = callGeminiWithRetries(prompt, apiKey, 2);
+            String result = callGeminiWithRetries(prompt, apiKey, 2, expectJson);
 
             if (!result.startsWith(ERROR_PREFIX)) {
-                cache.put(prompt, result);
+                cache.put(cacheKey, result);
                 return result;
             }
 
@@ -126,11 +135,11 @@ public class GenAiService {
         return error("All API keys exhausted or failing: " + lastError);
     }
 
-    private String callGeminiWithRetries(String prompt, String apiKey, int maxAttempts) {
+    private String callGeminiWithRetries(String prompt, String apiKey, int maxAttempts, boolean expectJson) {
         String lastError = "AI request failed.";
 
         for (int attempt = 1; attempt <= maxAttempts; attempt++) {
-            HttpResult httpResult = sendGeminiRequest(prompt, apiKey);
+            HttpResult httpResult = sendGeminiRequest(prompt, apiKey, expectJson);
 
             if (httpResult.success) {
                 System.out.println("[AI/Gemini] Success (model=" + modelId + ", attempt=" + attempt + ")");
@@ -153,7 +162,7 @@ public class GenAiService {
         return error(lastError);
     }
 
-    private HttpResult sendGeminiRequest(String prompt, String apiKey) {
+    private HttpResult sendGeminiRequest(String prompt, String apiKey, boolean expectJson) {
         try {
             ObjectNode part = objectMapper.createObjectNode();
             part.put("text", prompt);
@@ -161,14 +170,20 @@ public class GenAiService {
             contentItem.set("parts", objectMapper.createArrayNode().add(part));
             ObjectNode body = objectMapper.createObjectNode();
             body.set("contents", objectMapper.createArrayNode().add(contentItem));
+            if (expectJson) {
+                ObjectNode generationConfig = objectMapper.createObjectNode();
+                generationConfig.put("responseMimeType", "application/json");
+                body.set("generationConfig", generationConfig);
+            }
             String requestBody = objectMapper.writeValueAsString(body);
 
-            String url = GEMINI_BASE + modelId + ":generateContent?key=" + apiKey;
+            String url = GEMINI_BASE + modelId + ":generateContent";
 
             HttpRequest request = HttpRequest.newBuilder()
                     .uri(URI.create(url))
                     .timeout(Duration.ofMinutes(2))
                     .header("Content-Type", "application/json")
+                    .header("x-goog-api-key", apiKey)
                     .POST(HttpRequest.BodyPublishers.ofString(requestBody, StandardCharsets.UTF_8))
                     .build();
 
@@ -178,6 +193,9 @@ public class GenAiService {
             if (response.statusCode() == 429) {
                 long retryAfter = parseRetryDelay(response.body());
                 String msg = extractApiErrorMessage(response.body());
+                if (msg.isBlank()) {
+                    msg = "Rate limit exceeded (HTTP 429).";
+                }
                 return HttpResult.retryable(msg, retryAfter);
             }
 
